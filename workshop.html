@@ -814,6 +814,16 @@
             box-shadow: 0 2px 6px rgba(52, 199, 89, 0.28);
         }
 
+        /* --- Exercise 02 persona picker --- */
+        .persona-bar { display: flex; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--apple-text-secondary); }
+        .persona-bar > * { margin: 4px 8px 4px 0; }
+        .persona-bar[hidden] { display: none; }
+        .persona-name { display: inline-block; min-width: 8.5em; color: var(--apple-text-primary); font-weight: 600; }
+        .persona-next { font-family: inherit; font-size: 13px; font-weight: 600; color: var(--apple-blue); background: #fff; border: 1px solid var(--apple-blue); border-radius: var(--radius-button); padding: 6px 12px; cursor: pointer; touch-action: manipulation; }
+        @media (pointer: coarse) { .persona-next { min-height: 44px; padding: 6px 16px; } }
+        .persona-next:focus-visible { outline: 2px solid var(--apple-blue); outline-offset: 2px; }
+        @media print { .persona-bar { display: none; } #roleplay-conversation { min-height: 0 !important; } }
+
         /* --- Inner content blocks --- */
         .inner-grid {
             display: grid;
@@ -1203,7 +1213,8 @@
                         <div class="exercise-note">
                             Application: Useful for learning, or to prepare for an upcoming meeting. Rehearse performance reviews or conflict resolution in a safe space. Which conversation coming up could you rehearse first, and would ten minutes of practice make it more effective?
                         </div>
-                        <div class="prompt-box" id="roleplay-conversation">"Roleplay: You're Mrs. Grudge, my grumpy neighbour knocking at 2 a.m. to complain about my noisy cats (Knox, Missy, Phoebe). I'm a witty cat owner trying to calm you down and win you over. Stay in character and wait for my replies."</div>
+                        <div class="persona-bar" id="persona-bar" hidden><span role="status" aria-live="polite" aria-atomic="true">Your neighbour tonight: <strong class="persona-name" id="persona-current" translate="no"></strong></span><button type="button" class="persona-next" id="persona-next">Try a different neighbour</button></div>
+                        <div class="prompt-box" id="roleplay-conversation">"Roleplay: You're <span id="grudge-name" translate="no">Mrs. Grudge</span>, my grumpy neighbour knocking at 2 a.m. to complain about my noisy cats (Knox, Missy, Phoebe). I'm a witty cat owner trying to calm you down and win you over. Stay in character and wait for my replies."</div>
                         <button onclick="copyToClipboard('roleplay-conversation')" class="btn-copy">Copy Prompt</button>
                     </div>
                 </details>
@@ -2497,6 +2508,77 @@ Based on this context, draft an update email to the team about [Your Topic]..."<
             try { document.execCommand('copy'); } catch (e) {}
             document.body.removeChild(ta);
         }
+
+        // Exercise 02: random Grudge persona on each page load. Only the name changes.
+        // Any failure leaves the default Mrs. Grudge prompt and keeps the picker hidden.
+        (function () {
+            var names = ['Mrs. Grudge', 'Mr. Grudge', 'Professor Grudge', 'Sergeant Grudge', 'Judge Grudge', 'Dr. Grudge'];
+            var i = 0;
+            var fitWidth = 0;
+            var timer = 0;
+            var span = document.getElementById('grudge-name');
+            var bar = document.getElementById('persona-bar');
+            var label = document.getElementById('persona-current');
+            var next = document.getElementById('persona-next');
+            var box = document.getElementById('roleplay-conversation');
+
+            // Hold the prompt box at the height of its tallest version, so it does not jump.
+            function fit() {
+                if (bar.hasAttribute('hidden')) { return; }
+                try {
+                    var w = box.offsetWidth;
+                    if (!w || (w === fitWidth && box.style.minHeight)) { return; }
+                    fitWidth = w;
+                    box.style.minHeight = '';
+                    var h = 0;
+                    for (var n = 0; n < names.length; n++) {
+                        span.textContent = names[n];
+                        h = Math.max(h, Math.ceil(box.getBoundingClientRect().height));
+                    }
+                    if (h) { box.style.minHeight = h + 'px'; }
+                } catch (e) {}
+                try { span.textContent = names[i]; } catch (e) { bar.setAttribute('hidden', ''); }
+            }
+
+            try {
+                if (!span || !bar || !label || !next || !box) { return; }
+                i = Math.floor(Math.random() * names.length);
+                if (!names[i]) { i = 0; }
+                next.onclick = function () {
+                    // Prompt and label change together or not at all; on any failure the picker goes.
+                    try {
+                        var k = (i + 1) % names.length;
+                        if (!box.contains(span) || !bar.contains(label)) { throw new Error('page changed'); }
+                        span.textContent = names[k];
+                        label.textContent = names[k];
+                        i = k;
+                        if (!box.style.minHeight) { fit(); }
+                    } catch (e) {
+                        bar.setAttribute('hidden', '');
+                    }
+                };
+                span.textContent = names[i];
+                label.textContent = names[i];
+                bar.removeAttribute('hidden');
+            } catch (e) {
+                if (span) { span.textContent = 'Mrs. Grudge'; }
+                if (bar) { bar.setAttribute('hidden', ''); }
+                return;
+            }
+
+            fit();
+            try {
+                window.addEventListener('resize', function () {
+                    clearTimeout(timer);
+                    timer = setTimeout(fit, 100);
+                });
+                var d = box.parentNode;
+                while (d && d.tagName !== 'DETAILS') { d = d.parentNode; }
+                if (d) { d.addEventListener('toggle', fit); }
+                var tabs = document.querySelectorAll('.tab-btn');
+                for (var t = 0; t < tabs.length; t++) { tabs[t].addEventListener('click', fit); }
+            } catch (e) {}
+        })();
     </script>
 </body>
 </html>
