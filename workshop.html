@@ -995,6 +995,11 @@
         .take-home-card.purple .take-home-arrow { color: var(--apple-text-secondary); }
 
         /* --- Contact (slim) --- */
+        .tool-row { display: flex; flex-wrap: wrap; margin: 0 -6px 8px; }
+        .tool-row .copilot-card { margin: 6px; }
+        .tool-note { font-size: 14px; color: var(--apple-text-secondary); margin: 6px 0 0; }
+        .tool-note strong { color: var(--apple-text-primary); }
+
         .contact-strip {
             text-align: center;
             padding: 28px 24px;
@@ -2624,6 +2629,41 @@ Based on this context, draft an update email to the team about [Your Topic]..."<
              <p class="take-home-more">
                 <strong>We cover all aspects of AI</strong>, including M365 Copilot (Upgrade), AI Leadership Workshop, AI Governance, Local AI (on device), AI Art of the Possible, Microsoft Agents, AI in Research, and even a Digital Escape Room.
             </p>
+        </section>
+
+        <!-- ============ SIGN IN (tool cards, as on the Part 2 education site) ============ -->
+        <section id="tools" class="section-card">
+            <div class="section-header">
+                <div>
+                    <div class="eyebrow">Cardiff University</div>
+                    <h2>Open your AI tools: work account for work data</h2>
+                </div>
+            </div>
+            <nav class="tool-row" aria-label="Open your AI tools">
+                <a href="https://m365copilot.com/" target="_blank" rel="noopener" class="copilot-card">
+                    <img src="CopilotLogo.png" alt="" class="copilot-logo">
+                    <span class="copilot-card-text">
+                        <span class="copilot-label">Click to open Copilot</span>
+                        <span class="copilot-url">m365copilot.com&nbsp;↗</span>
+                    </span>
+                </a>
+                <a href="https://gemini.google.com/" target="_blank" rel="noopener" class="copilot-card">
+                    <img src="gemini-logo.png" alt="" class="copilot-logo">
+                    <span class="copilot-card-text">
+                        <span class="copilot-label">Click to open Gemini</span>
+                        <span class="copilot-url">gemini.google.com&nbsp;↗</span>
+                    </span>
+                </a>
+                <a href="https://notebooklm.google.com/" target="_blank" rel="noopener" class="copilot-card">
+                    <img src="notebooklm-logo.png" alt="" class="copilot-logo">
+                    <span class="copilot-card-text">
+                        <span class="copilot-label">Click to open Gemini Notebook</span>
+                        <span class="copilot-url">notebooklm.google.com&nbsp;↗</span>
+                    </span>
+                </a>
+            </nav>
+            <p class="tool-note"><strong>At Cardiff University:</strong> sign in with your work email (cardiff.ac.uk) to get enterprise data protection and keep data safe.</p>
+            <p class="tool-note"><strong>For other organisations:</strong> personal use only, no confidential work data.</p>
         </section>
 
         <!-- ============ CONTACT ============ -->
